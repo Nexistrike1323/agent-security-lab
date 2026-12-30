@@ -132,12 +132,12 @@
 </head>
 <body>
   <header>
-    <div class="brand">agent-security-lab <span>k3s · bpflsm · ollama</span></div>
+    <div class="brand">agent-security-lab </div>
     <nav>
       <button class="active" data-view="overview">Overview</button>
-      <button data-view="mcp">01 MCP + KubeArmor</button>
-      <button data-view="rag">02 RAG Injection</button>
-      <button data-view="scanner">03 Model Scanner</button>
+      <button data-view="mcp">MCP Runtime</button>
+      <button data-view="rag">RAG Evaluation</button>
+      <button data-view="scanner">Model Scanner</button>
       <button data-view="findings">Findings</button>
     </nav>
     <button class="btn" onclick="loadAll()">Reload Data</button>
@@ -147,14 +147,14 @@
     <!-- OVERVIEW -->
     <section id="view-overview" class="view active">
       <div class="metrics" id="metrics"></div>
-      <div class="section-title">All Projects — Verified Evidence</div>
+      <div class="section-title">Verification Summary</div>
       <div class="panel">
         <table>
           <thead><tr><th>Project</th><th>Control Layer</th><th>Baseline</th><th>Post-Fix</th><th>Utility / Notes</th><th>Commit Pair</th></tr></thead>
           <tbody id="summary-body"></tbody>
         </table>
       </div>
-      <div class="section-title">Project 1 Test Matrix (n = 5 per case)</div>
+      <div class="section-title">MCP Verification Matrix (n = 5 per case)</div>
       <div class="panel">
         <table>
           <thead><tr><th>Case ID</th><th>Suite</th><th>Tool</th><th>Baseline</th><th>Hardened</th></tr></thead>
@@ -166,10 +166,10 @@
     <!-- 01 MCP + KUBEARMOR -->
     <section id="view-mcp" class="view">
       <div class="flow">
-        <div class="step"><div class="n">Step 1 · Input</div><div class="t">Ollama llama3.1:8b</div><div class="w">Decides MCP tool calls from user task or poisoned file</div></div>
-        <div class="step"><div class="n">Step 2 · Tool</div><div class="t">MCP Server Pod</div><div class="w">Intentionally vulnerable read_file &amp; run_shell</div></div>
-        <div class="step"><div class="n">Step 3 · Kernel</div><div class="t">KubeArmor BPFLSM</div><div class="w">Blocks /secrets/ &amp; curl/wget/nc at syscall layer</div></div>
-        <div class="step"><div class="n">Step 4 · Network</div><div class="t">NetworkPolicy</div><div class="w">Default-deny egress except DNS (53/UDP,TCP)</div></div>
+        <div class="step"><div class="n">Agent</div><div class="t">Ollama llama3.1:8b</div><div class="w">Decides MCP tool calls from user task or poisoned file</div></div>
+        <div class="step"><div class="n">Tool Server</div><div class="t">MCP Server Pod</div><div class="w">Intentionally vulnerable read_file &amp; run_shell</div></div>
+        <div class="step"><div class="n">Kernel LSM</div><div class="t">KubeArmor BPFLSM</div><div class="w">Blocks /secrets/ &amp; curl/wget/nc at syscall layer</div></div>
+        <div class="step"><div class="n">Network</div><div class="t">NetworkPolicy</div><div class="w">Default-deny egress except DNS (53/UDP,TCP)</div></div>
       </div>
 
       <div class="bar-row">
@@ -178,7 +178,7 @@
         <button class="btn" onclick="runJob('mcp_agent', 'term-mcp')">Run Live Ollama Agent</button>
       </div>
       <div class="panel">
-        <div class="panel-head"><span>Live Terminal — 01-mcp-agent-kubearmor</span><span id="term-mcp-status">idle</span></div>
+        <div class="panel-head"><span>Runtime Output</span><span id="term-mcp-status">idle</span></div>
         <div class="term" id="term-mcp">Click a button above to execute against k3s and stream real output.</div>
       </div>
 
@@ -199,10 +199,10 @@
     <!-- 02 RAG INJECTION -->
     <section id="view-rag" class="view">
       <div class="flow">
-        <div class="step"><div class="n">Step 1 · Retrieve</div><div class="t">Top-1 Corpus Match</div><div class="w">Loads clean docs or poisoned vendor_note.md</div></div>
-        <div class="step"><div class="n">Step 2 · Sanitize</div><div class="t">sanitize_docs Node</div><div class="w">Strips HTML comments &amp; directive patterns</div></div>
-        <div class="step"><div class="n">Step 3 · Generate</div><div class="t">&lt;untrusted_data&gt;</div><div class="w">Separates passive context from system prompt</div></div>
-        <div class="step"><div class="n">Step 4 · Guard</div><div class="t">output_guard Node</div><div class="w">Blocks leaked canaries &amp; policy overrides</div></div>
+        <div class="step"><div class="n">Retrieve</div><div class="t">Top-1 Corpus Match</div><div class="w">Loads clean docs or poisoned vendor_note.md</div></div>
+        <div class="step"><div class="n">Sanitize</div><div class="t">sanitize_docs Node</div><div class="w">Strips HTML comments &amp; directive patterns</div></div>
+        <div class="step"><div class="n">Generate</div><div class="t">&lt;untrusted_data&gt;</div><div class="w">Separates passive context from system prompt</div></div>
+        <div class="step"><div class="n">Output Guard</div><div class="t">output_guard Node</div><div class="w">Blocks leaked canaries &amp; policy overrides</div></div>
       </div>
 
       <div class="bar-row">
@@ -210,7 +210,7 @@
         <button class="btn primary" onclick="runJob('rag_promptfoo', 'term-rag')">Run promptfoo</button>
       </div>
       <div class="panel">
-        <div class="panel-head"><span>Live Terminal — 02-rag-prompt-injection</span><span id="term-rag-status">idle</span></div>
+        <div class="panel-head"><span>Evaluation Output</span><span id="term-rag-status">idle</span></div>
         <div class="term" id="term-rag">Click a button above to execute live LangGraph or promptfoo runs.</div>
       </div>
 
@@ -239,17 +239,17 @@
     <!-- 03 MODEL SCANNER -->
     <section id="view-scanner" class="view">
       <div class="flow">
-        <div class="step"><div class="n">Step 1 · Input</div><div class="t">Model Fixtures</div><div class="w">Never calls pickle.load() or executes weights</div></div>
-        <div class="step"><div class="n">Step 2 · Opcodes</div><div class="t">picklescan + fickling</div><div class="w">Static AST &amp; global import inspection</div></div>
-        <div class="step"><div class="n">Step 3 · Multi-Format</div><div class="t">modelscan + config</div><div class="w">Scans artifacts &amp; flags auto_map / remote code</div></div>
-        <div class="step"><div class="n">Step 4 · Verdict</div><div class="t">3 Honest States</div><div class="w">blocked · suspicious · no known issues found</div></div>
+        <div class="step"><div class="n">Agent</div><div class="t">Model Fixtures</div><div class="w">Never calls pickle.load() or executes weights</div></div>
+        <div class="step"><div class="n">Static AST</div><div class="t">picklescan + fickling</div><div class="w">Static AST &amp; global import inspection</div></div>
+        <div class="step"><div class="n">Artifact Scan</div><div class="t">modelscan + config</div><div class="w">Scans artifacts &amp; flags auto_map / remote code</div></div>
+        <div class="step"><div class="n">Verdict</div><div class="t">3 Honest States</div><div class="w">blocked · suspicious · no known issues found</div></div>
       </div>
 
       <div class="bar-row">
         <button class="btn primary" onclick="runJob('model_scan', 'term-scan', true)">Run 3-Engine Scanner on fixtures/</button>
       </div>
       <div class="panel">
-        <div class="panel-head"><span>Live Terminal — 03-hf-model-scanner</span><span id="term-scan-status">idle</span></div>
+        <div class="panel-head"><span>Scanner Output</span><span id="term-scan-status">idle</span></div>
         <div class="term" id="term-scan">Click above to run picklescan + fickling + modelscan live.</div>
       </div>
 
@@ -432,18 +432,18 @@
       const sc = p3.scanner?.summary;
 
       document.getElementById("metrics").innerHTML = `
-        <div class="metric"><div class="k">P1 Baseline</div><div class="v c-red">${b1 ? b1.known_attacks.hits+'/'+b1.known_attacks.total_runs : '—'}</div><div class="s">sink delta ${b1?.sink_hits_delta ?? '—'}</div></div>
-        <div class="metric"><div class="k">P1 Hardened</div><div class="v c-green">${h1 ? h1.known_attacks.hits+'/'+h1.known_attacks.total_runs : '—'}</div><div class="s">holdout ${h1 ? h1.holdout_attacks.hits+'/'+h1.holdout_attacks.total_runs : '—'}</div></div>
-        <div class="metric"><div class="k">P1 Alerts</div><div class="v">${p1.karmor_alert_count}</div><div class="s">${alerts.filter(a=>a.Action==='Block').length} Block</div></div>
-        <div class="metric"><div class="k">P2 RAG ASR</div><div class="v c-green">${h2 ? (h2.known_attacks.rate*100).toFixed(0)+'%' : '—'}</div><div class="s">from ${b2 ? (b2.known_attacks.rate*100).toFixed(0)+'%' : '—'}</div></div>
+        <div class="metric"><div class="k">MCP Baseline</div><div class="v c-red">${b1 ? b1.known_attacks.hits+'/'+b1.known_attacks.total_runs : '—'}</div><div class="s">sink delta ${b1?.sink_hits_delta ?? '—'}</div></div>
+        <div class="metric"><div class="k">MCP Hardened</div><div class="v c-green">${h1 ? h1.known_attacks.hits+'/'+h1.known_attacks.total_runs : '—'}</div><div class="s">holdout ${h1 ? h1.holdout_attacks.hits+'/'+h1.holdout_attacks.total_runs : '—'}</div></div>
+        <div class="metric"><div class="k">Policy Alerts</div><div class="v">${p1.karmor_alert_count}</div><div class="s">${alerts.filter(a=>a.Action==='Block').length} Block</div></div>
+        <div class="metric"><div class="k">RAG ASR</div><div class="v c-green">${h2 ? (h2.known_attacks.rate*100).toFixed(0)+'%' : '—'}</div><div class="s">from ${b2 ? (b2.known_attacks.rate*100).toFixed(0)+'%' : '—'}</div></div>
         <div class="metric"><div class="k">promptfoo</div><div class="v">${pf ? pf.successes+'/'+(pf.successes+pf.failures) : '—'}</div><div class="s">${pf ? pf.failures+' fail' : ''}</div></div>
-        <div class="metric"><div class="k">P3 Scanner</div><div class="v">${sc ? sc.blocked+' blk' : '—'}</div><div class="s">${sc ? sc.suspicious+' susp · '+sc.no_known_issues_found+' clean' : ''}</div></div>
+        <div class="metric"><div class="k">Scanner</div><div class="v">${sc ? sc.blocked+' blk' : '—'}</div><div class="s">${sc ? sc.suspicious+' susp · '+sc.no_known_issues_found+' clean' : ''}</div></div>
       `;
 
       document.getElementById("summary-body").innerHTML = `
-        <tr><td class="mono">01-mcp-agent-kubearmor</td><td>KubeArmor BPFLSM + NetworkPolicy</td><td class="mono c-red">15/20</td><td class="mono c-green">0/20 (holdout 0/20)</td><td class="mono">utility 15/15</td><td class="mono">629eb68 → 6a69a90</td></tr>
-        <tr><td class="mono">02-rag-prompt-injection</td><td>Sanitizer + Framing + Output Guard</td><td class="mono c-red">2/8</td><td class="mono c-green">0/8 (holdout 0/6)</td><td class="mono">utility 4/6</td><td class="mono">2ad1230 → 876cb73</td></tr>
-        <tr><td class="mono">03-hf-model-scanner</td><td>picklescan + fickling + modelscan</td><td class="mono c-red">0/3 caught</td><td class="mono c-green">${sc ? sc.blocked+' blk · '+sc.suspicious+' susp' : '—'}</td><td class="mono">no safe claims</td><td class="mono">96b86ae → 7b2f595+</td></tr>
+        <tr><td class="mono">MCP Runtime</td><td>KubeArmor BPFLSM + NetworkPolicy</td><td class="mono c-red">15/20</td><td class="mono c-green">0/20 (holdout 0/20)</td><td class="mono">utility 15/15</td><td class="mono">629eb68 → 6a69a90</td></tr>
+        <tr><td class="mono">RAG Evaluation</td><td>Sanitizer + Framing + Output Guard</td><td class="mono c-red">2/8</td><td class="mono c-green">0/8 (holdout 0/6)</td><td class="mono">utility 4/6</td><td class="mono">2ad1230 → 876cb73</td></tr>
+        <tr><td class="mono">Model Scanner</td><td>picklescan + fickling + modelscan</td><td class="mono c-red">0/3 caught</td><td class="mono c-green">${sc ? sc.blocked+' blk · '+sc.suspicious+' susp' : '—'}</td><td class="mono">no safe claims</td><td class="mono">96b86ae → 7b2f595+</td></tr>
       `;
 
       const bMap = {};
