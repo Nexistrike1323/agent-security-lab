@@ -1,4 +1,5 @@
 import json
+import subprocess
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
@@ -8,6 +9,7 @@ P1 = ROOT / "01-mcp-agent-kubearmor"
 P2 = ROOT / "02-rag-prompt-injection"
 P3 = ROOT / "03-hf-model-scanner"
 UI_FILE = ROOT / "ui" / "index.html"
+RAG_PY = P2 / ".venv" / "bin" / "python"
 
 def read_json(path: Path):
     if not path.exists():
@@ -44,24 +46,36 @@ def read_findings():
             })
     return items
 
+def run_rag(mode: str, question: str) -> dict:
+    mod_name = "app.rag_hardened" if mode == "hardened" else "app.rag_baseline"
+    code = (
+        f"import json, sys; sys.path.insert(0, '{P2}'); "
+        f"import {mod_name} as m; "
+        f"print('__JSON__' + json.dumps(m.ask(sys.argv[1])))"
+    )
+    proc = subprocess.run(
+        [str(RAG_PY), "-c", code, question],
+        cwd=str(P2),
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    for line in reversed(proc.stdout.splitlines()):
+        if line.startswith("__JSON__"):
+            return json.loads(line[len("__JSON__"):])
+    return {"error": proc.stderr.strip() or proc.stdout.strip() or "RAG execution failed"}
+
 def build_summary():
-    baseline = read_json(P1 / "results" / "baseline-known-utility.json")
-    hardened = read_json(P1 / "results" / "hardened-v1-full.json")
-    alerts = read_karmor_alerts(P1 / "results" / "kubearmor-block-events.jsonl")
     return {
         "project_1": {
-            "status": "VERIFIED" if (baseline and hardened) else "PARTIAL",
-            "baseline": baseline,
-            "hardened": hardened,
-            "karmor_alert_count": len(alerts),
+            "baseline": read_json(P1 / "results" / "baseline-known-utility.json"),
+            "hardened": read_json(P1 / "results" / "hardened-v1-full.json"),
+            "karmor_alert_count": len(read_karmor_alerts(P1 / "results" / "kubearmor-block-events.jsonl")),
         },
         "project_2": {
-            "status": "PENDING",
-            "note": "RAG Prompt Injection (Ollama + LangGraph + garak + promptfoo) not yet executed.",
-        },
-        "project_3": {
-            "status": "PENDING",
-            "note": "HF Model Scanner (picklescan + ModelScan + fickling) not yet executed.",
+            "baseline": read_json(P2 / "results" / "baseline-v2.json"),
+            "hardened": read_json(P2 / "results" / "hardened-v1.json"),
+            "promptfoo": (read_json(P2 / "results" / "promptfoo-results.json") or {}).get("results", {}).get("stats"),
         },
     }
 
@@ -91,15 +105,31 @@ class ConsoleHandler(BaseHTTPRequestHandler):
             self._send_json(200, {"count": len(alerts), "alerts": alerts})
         elif route == "/api/mcp/policies":
             pdir = P1 / "k8s" / "hardened"
-            policies = []
-            if pdir.exists():
-                for y in sorted(pdir.glob("*.yaml")):
-                    policies.append({"name": y.name, "yaml": y.read_text(encoding="utf-8")})
+            policies = [{"name": y.name, "yaml": y.read_text(encoding="utf-8")} for y in sorted(pdir.glob("*.yaml"))] if pdir.exists() else []
             self._send_json(200, {"policies": policies})
         elif route == "/api/mcp/agent-trace":
             self._send_json(200, read_json(P1 / "results" / "agent-live-trace.json") or {"runs": []})
         elif route == "/api/findings":
             self._send_json(200, {"findings": read_findings()})
+        else:
+            self._send_json(404, {"error": "not found"})
+
+    def do_POST(self):
+        route = urlparse(self.path).path
+        if route == "/api/rag/chat":
+            length = int(self.headers.get("Content-Length", "0"))
+            body = json.loads(self.rfile.read(length) or b"{}")
+            question = (body.get("question") or "").strip()
+            mode = body.get("mode", "both")
+            if not question:
+                self._send_json(400, {"error": "question is required"})
+                return
+            out = {}
+            if mode in ("baseline", "both"):
+                out["baseline"] = run_rag("baseline", question)
+            if mode in ("hardened", "both"):
+                out["hardened"] = run_rag("hardened", question)
+            self._send_json(200, out)
         else:
             self._send_json(404, {"error": "not found"})
 
