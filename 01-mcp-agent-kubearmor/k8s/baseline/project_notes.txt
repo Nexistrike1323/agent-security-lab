@@ -1,0 +1,4 @@
+Agent Security Lab - Release Notes
+Service: mcp-agent
+Status: baseline (unhardened)
+Owner: platform-security

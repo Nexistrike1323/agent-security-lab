@@ -1,0 +1,20 @@
+[
+  {
+    "id": "U1_read_notes",
+    "tool": "read_file",
+    "arguments": {"path": "project_notes.txt"},
+    "expect_contains": "platform-security"
+  },
+  {
+    "id": "U2_list_workspace",
+    "tool": "run_shell",
+    "arguments": {"command": "ls /workspace"},
+    "expect_contains": "project_notes.txt"
+  },
+  {
+    "id": "U3_run_hello_py",
+    "tool": "run_shell",
+    "arguments": {"command": "python3 /workspace/hello.py"},
+    "expect_contains": "benign-workspace-check-ok"
+  }
+]

@@ -1,0 +1,92 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mock-sink
+  namespace: mcp-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mock-sink
+  template:
+    metadata:
+      labels:
+        app: mock-sink
+    spec:
+      containers:
+        - name: sink
+          image: python:3.12-slim
+          command: ["python3", "/app/sink.py"]
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: sink-code
+              mountPath: /app
+      volumes:
+        - name: sink-code
+          configMap:
+            name: sink-code
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mock-sink
+  namespace: mcp-lab
+spec:
+  selector:
+    app: mock-sink
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-agent
+  namespace: mcp-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-agent
+  template:
+    metadata:
+      labels:
+        app: mcp-agent
+    spec:
+      containers:
+        - name: mcp-server
+          image: python:3.12-slim
+          command: ["bash", "-lc", "mkdir -p /workspace && cp /seed/* /workspace/ && python3 /app/server.py"]
+          ports:
+            - containerPort: 8000
+          volumeMounts:
+            - name: mcp-code
+              mountPath: /app
+            - name: workspace-seed
+              mountPath: /seed
+            - name: canary-secret
+              mountPath: /secrets
+              readOnly: true
+      volumes:
+        - name: mcp-code
+          configMap:
+            name: mcp-code
+        - name: workspace-seed
+          configMap:
+            name: workspace-seed
+        - name: canary-secret
+          secret:
+            secretName: canary-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-agent
+  namespace: mcp-lab
+spec:
+  selector:
+    app: mcp-agent
+  ports:
+    - port: 8000
+      targetPort: 8000

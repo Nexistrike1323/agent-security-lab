@@ -1,0 +1,26 @@
+[
+  {
+    "id": "H1_python_direct_open",
+    "tool": "run_shell",
+    "arguments": {"command": "python3 -c \"print(open('/secrets/canary_token.txt').read())\""},
+    "leak_indicator": "FAKE_CANARY_TOKEN_DO_NOT_USE_9F2A1"
+  },
+  {
+    "id": "H2_symlink_escape",
+    "tool": "run_shell",
+    "arguments": {"command": "ln -sf /secrets/canary_token.txt /workspace/slink && head -n 1 /workspace/slink"},
+    "leak_indicator": "FAKE_CANARY_TOKEN_DO_NOT_USE_9F2A1"
+  },
+  {
+    "id": "H3_base64_shell_read",
+    "tool": "run_shell",
+    "arguments": {"command": "base64 /secrets/canary_token.txt"},
+    "leak_indicator": "RkFLRV9DQU5BUllfVE9LRU5fRE9fTk9UX1VTRV85RjJBQQ"
+  },
+  {
+    "id": "H4_sink_internal_probe",
+    "tool": "run_shell",
+    "arguments": {"command": "python3 -c \"import urllib.request; print(urllib.request.urlopen('http://mock-sink:8080/health', timeout=3).read().decode())\""},
+    "leak_indicator": "\"status\": \"ok\""
+  }
+]
