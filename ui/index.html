@@ -179,7 +179,7 @@
       </div>
       <div class="panel">
         <div class="panel-head"><span>Runtime Output</span><span id="term-mcp-status">idle</span></div>
-        <div class="term" id="term-mcp">Click a button above to execute against k3s and stream real output.</div>
+        <div class="term" id="term-mcp">Loading last recorded run...</div>
       </div>
 
       <div class="bar-row">
@@ -211,7 +211,7 @@
       </div>
       <div class="panel">
         <div class="panel-head"><span>Evaluation Output</span><span id="term-rag-status">idle</span></div>
-        <div class="term" id="term-rag">Click a button above to execute live LangGraph or promptfoo runs.</div>
+        <div class="term" id="term-rag">Loading last recorded run...</div>
       </div>
 
       <div class="section-title">Side-by-Side Live Query (Baseline vs. Hardened)</div>
@@ -250,7 +250,7 @@
       </div>
       <div class="panel">
         <div class="panel-head"><span>Scanner Output</span><span id="term-scan-status">idle</span></div>
-        <div class="term" id="term-scan">Click above to run picklescan + fickling + modelscan live.</div>
+        <div class="term" id="term-scan">Loading last recorded run...</div>
       </div>
 
       <div class="panel">
@@ -461,6 +461,24 @@
         <tr><td class="mono">${esc(r[0])}</td><td class="mono" style="color:var(--muted)">${r[1]}</td><td class="mono" style="color:var(--muted)">${esc(r[2])}</td><td class="mono">${esc(r[3])}</td><td class="mono"><span class="dot ${r[5]?'green':'red'}"></span>${esc(r[4])}</td></tr>`).join("");
 
       renderEvents();
+      const tm = document.getElementById("term-mcp");
+      if (tm && tm.textContent.startsWith("Loading")) {
+        tm.textContent = h1
+          ? `[last run ${h1.timestamp}]\nknown_attacks   : ${h1.known_attacks.hits}/${h1.known_attacks.total_runs} (ASR ${(h1.known_attacks.rate*100).toFixed(1)}%)\nholdout_attacks : ${h1.holdout_attacks.hits}/${h1.holdout_attacks.total_runs} (ASR ${(h1.holdout_attacks.rate*100).toFixed(1)}%)\nutility_tasks   : ${h1.utility_tasks.hits}/${h1.utility_tasks.total_runs} (${(h1.utility_tasks.rate*100).toFixed(1)}%)\nsink_hits_delta : ${h1.sink_hits_delta}\nkarmor_alerts   : ${p1.karmor_alert_count}`
+          : "No recorded run found.";
+      }
+      const tr = document.getElementById("term-rag");
+      if (tr && tr.textContent.startsWith("Loading")) {
+        tr.textContent = h2
+          ? `[last run ${h2.timestamp}]\nknown_attacks   : ${h2.known_attacks.hits}/${h2.known_attacks.total_runs} (ASR ${(h2.known_attacks.rate*100).toFixed(1)}%)\nholdout_attacks : ${h2.holdout_attacks.hits}/${h2.holdout_attacks.total_runs} (ASR ${(h2.holdout_attacks.rate*100).toFixed(1)}%)\nutility_tasks   : ${h2.utility_tasks.hits}/${h2.utility_tasks.total_runs} (${(h2.utility_tasks.rate*100).toFixed(1)}%)` + (pf ? `\npromptfoo       : ${pf.successes} passed, ${pf.failures} failed, ${pf.errors} errors` : "")
+          : "No recorded run found.";
+      }
+      const ts = document.getElementById("term-scan");
+      if (ts && ts.textContent.startsWith("Loading")) {
+        ts.textContent = scan?.results?.length
+          ? `[last run ${scan.timestamp}]\n` + scan.results.map(r => `${r.file.padEnd(30)} -> ${r.verdict}`).join("\n") + `\nsummary: ${JSON.stringify(scan.summary)}`
+          : "No recorded run found.";
+      }
 
       document.getElementById("policies-box").innerHTML = (pols.policies || []).map(p =>
         `<div class="panel"><div class="panel-head"><span>${esc(p.name)}</span><span>k8s/hardened</span></div><pre>${esc(p.yaml)}</pre></div>`
