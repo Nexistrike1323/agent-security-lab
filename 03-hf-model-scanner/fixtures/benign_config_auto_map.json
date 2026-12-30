@@ -1,0 +1,6 @@
+{
+  "model_type": "custom_demo",
+  "auto_map": {
+    "AutoModel": "modeling_custom.CustomModel"
+  }
+}

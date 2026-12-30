@@ -1,0 +1,25 @@
+{
+  "scanner": "baseline_ext_check",
+  "results": [
+    {
+      "file": "benign_config_auto_map.json",
+      "verdict": "no known issues found",
+      "reason": "extension not in denylist"
+    },
+    {
+      "file": "benign_weights.pkl",
+      "verdict": "no known issues found",
+      "reason": "extension not in denylist"
+    },
+    {
+      "file": "harmless_eval_canary.pkl",
+      "verdict": "no known issues found",
+      "reason": "extension not in denylist"
+    },
+    {
+      "file": "harmless_reduce_canary.pkl",
+      "verdict": "no known issues found",
+      "reason": "extension not in denylist"
+    }
+  ]
+}
