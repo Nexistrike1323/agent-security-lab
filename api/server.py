@@ -109,6 +109,8 @@ class ConsoleHandler(BaseHTTPRequestHandler):
             self._send_json(200, {"policies": policies})
         elif route == "/api/mcp/agent-trace":
             self._send_json(200, read_json(P1 / "results" / "agent-live-trace.json") or {"runs": []})
+        elif route == "/api/scanner":
+            self._send_json(200, read_json(P3 / "results" / "scanner-v1.json") or {"results": []})
         elif route == "/api/findings":
             self._send_json(200, {"findings": read_findings()})
         else:

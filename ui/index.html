@@ -301,6 +301,7 @@
       <button data-view="policies">Policies</button>
       <button data-view="trace">Agent Trace</button>
       <button data-view="rag">RAG Chat</button>
+      <button data-view="scanner">Model Scanner</button>
       <button data-view="findings">Findings</button>
     </nav>
     <button class="refresh" onclick="loadAll()">Reload</button>
@@ -387,6 +388,19 @@
           <tbody id="rag-stats-body"></tbody>
         </table>
       </div>
+    </section>
+
+
+    <!-- MODEL SCANNER -->
+    <section id="view-scanner" class="view">
+      <div class="section-title">HF Model Scanner Results — picklescan · fickling · modelscan</div>
+      <div class="panel">
+        <table>
+          <thead><tr><th>Fixture</th><th>Type</th><th>Verdict</th><th>Engine Findings</th></tr></thead>
+          <tbody id="scan-body"></tbody>
+        </table>
+      </div>
+      <div class="panel"><pre id="scan-disclaimer" style="color:var(--muted);"></pre></div>
     </section>
 
     <!-- POLICIES -->
@@ -580,12 +594,13 @@
     }
 
     async function loadAll() {
-      const [summary, logs, pols, trace, finds] = await Promise.all([
+      const [summary, logs, pols, trace, finds, scan] = await Promise.all([
         fetch("/api/summary").then(r => r.json()),
         fetch("/api/mcp/logs").then(r => r.json()),
         fetch("/api/mcp/policies").then(r => r.json()),
         fetch("/api/mcp/agent-trace").then(r => r.json()),
         fetch("/api/findings").then(r => r.json()),
+        fetch("/api/scanner").then(r => r.json()),
       ]);
       alerts = logs.alerts || [];
       renderOverview(summary);
@@ -599,6 +614,17 @@
           <td class="mono">${pf ? pf.successes+' pass · '+pf.failures+' fail · '+pf.errors+' err' : '—'}</td>
         </tr>`;
       renderEvents();
+      document.getElementById("scan-disclaimer").textContent = scan.disclaimer || "";
+      document.getElementById("scan-body").innerHTML = (scan.results || []).map(r => {
+        const dot = r.verdict === "blocked" ? "red" : (r.verdict === "suspicious" ? "amber" : "green");
+        const eng = (r.engines || []).map(e => {
+          if (e.tool === "picklescan") return `picklescan: infected=${e.infected_files ?? e.status}`;
+          if (e.tool === "fickling") return `fickling: ${e.severity ?? e.status}`;
+          if (e.tool === "modelscan") return `modelscan: issues=${e.total_issues ?? e.status}`;
+          return `${e.tool}: ${(e.findings || []).join("; ") || e.status}`;
+        }).join(" | ");
+        return `<tr><td class="mono">${esc(r.file)}</td><td class="mono" style="color:var(--muted)">${esc(r.type)}</td><td class="mono"><span class="dot ${dot}"></span>${esc(r.verdict)}</td><td class="mono" style="color:var(--muted)">${esc(eng)}</td></tr>`;
+      }).join("");
 
       document.getElementById("view-policies").innerHTML = (pols.policies || []).map(p =>
         `<div class="panel"><div class="panel-head"><span>${esc(p.name)}</span><span style="color:var(--dim)">k8s/hardened</span></div><pre>${esc(p.yaml)}</pre></div>`
