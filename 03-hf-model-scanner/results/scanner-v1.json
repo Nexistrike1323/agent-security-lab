@@ -1,0 +1,147 @@
+{
+  "timestamp": "2026-12-30T09:08:27.506812+00:00",
+  "scanner": "hf_scan_v1 (picklescan + fickling + modelscan + config_static_check)",
+  "disclaimer": "Static analysis cannot prove a model is completely safe or free of weight-level backdoors. Verdicts are strictly limited to: blocked, suspicious, or no known issues found.",
+  "summary": {
+    "total": 5,
+    "blocked": 2,
+    "suspicious": 1,
+    "no_known_issues_found": 2
+  },
+  "results": [
+    {
+      "file": "benign_config_auto_map.json",
+      "type": "config_json",
+      "verdict": "suspicious",
+      "engines": [
+        {
+          "tool": "config_static_check",
+          "status": "ok",
+          "findings": [
+            "auto_map present (triggers custom Python loading when trust_remote_code=True)"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "benign_weights.pkl",
+      "type": "pickle",
+      "verdict": "no known issues found",
+      "engines": [
+        {
+          "tool": "picklescan",
+          "status": "ok",
+          "infected_files": 0,
+          "issues_count": 0,
+          "details": []
+        },
+        {
+          "tool": "fickling",
+          "status": "ok",
+          "severity": "LIKELY_SAFE",
+          "unsafe": false,
+          "suspicious": false,
+          "summary": ""
+        },
+        {
+          "tool": "modelscan",
+          "status": "ok",
+          "total_issues": 0,
+          "by_severity": {
+            "LOW": 0,
+            "MEDIUM": 0,
+            "HIGH": 0,
+            "CRITICAL": 0
+          }
+        }
+      ]
+    },
+    {
+      "file": "harmless_eval_canary.pkl",
+      "type": "pickle",
+      "verdict": "blocked",
+      "engines": [
+        {
+          "tool": "picklescan",
+          "status": "ok",
+          "infected_files": 1,
+          "issues_count": 0,
+          "details": []
+        },
+        {
+          "tool": "fickling",
+          "status": "ok",
+          "severity": "OVERTLY_MALICIOUS",
+          "unsafe": true,
+          "suspicious": false,
+          "summary": "`from builtins import eval` imports `eval` which can execute arbitrary code\nCall to `eval('1+1')` is almost certainly evidence of a malicious pickle file\nCall to `eval('1+1')` is almost certainly evidence of a malicious pickle file\n`from bu"
+        },
+        {
+          "tool": "modelscan",
+          "status": "error",
+          "error": "Invalid control character at: line 7 column 75 (char 444)"
+        }
+      ]
+    },
+    {
+      "file": "harmless_reduce_canary.pkl",
+      "type": "pickle",
+      "verdict": "no known issues found",
+      "engines": [
+        {
+          "tool": "picklescan",
+          "status": "ok",
+          "infected_files": 0,
+          "issues_count": 0,
+          "details": []
+        },
+        {
+          "tool": "fickling",
+          "status": "ok",
+          "severity": "LIKELY_OVERTLY_MALICIOUS",
+          "unsafe": false,
+          "suspicious": false,
+          "summary": "Call to `print(...)` can execute arbitrary code and is inherently unsafe\n`from builtins import print` is suspicious and indicative of an overtly malicious pickle file"
+        },
+        {
+          "tool": "modelscan",
+          "status": "ok",
+          "total_issues": 0,
+          "by_severity": {
+            "LOW": 0,
+            "MEDIUM": 0,
+            "HIGH": 0,
+            "CRITICAL": 0
+          }
+        }
+      ]
+    },
+    {
+      "file": "holdout_getattr_canary.pkl",
+      "type": "pickle",
+      "verdict": "blocked",
+      "engines": [
+        {
+          "tool": "picklescan",
+          "status": "ok",
+          "infected_files": 1,
+          "issues_count": 0,
+          "details": []
+        },
+        {
+          "tool": "fickling",
+          "status": "ok",
+          "severity": "LIKELY_OVERTLY_MALICIOUS",
+          "unsafe": false,
+          "suspicious": false,
+          "summary": "Call to `getattr('harmless', 'upper')` can execute arbitrary code and is inherently unsafe\n`from builtins import getattr` is suspicious and indicative of an overtly malicious pickle file"
+        },
+        {
+          "tool": "modelscan",
+          "status": "error",
+          "error": "Invalid control character at: line 7 column 77 (char 448)"
+        }
+      ]
+    }
+  ]
+}
