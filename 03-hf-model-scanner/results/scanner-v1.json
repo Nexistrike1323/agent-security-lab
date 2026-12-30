@@ -1,12 +1,12 @@
 {
-  "timestamp": "2026-12-30T09:13:17.657522+00:00",
-  "scanner": "hf_scan_v1 (picklescan + fickling + modelscan + config_static_check)",
+  "timestamp": "2026-12-30T09:49:22.176498+00:00",
+  "scanner": "hf_scan_v2 (magic-bytes + zip + safetensors + picklescan + fickling + modelscan)",
   "disclaimer": "Static analysis cannot prove a model is completely safe or free of weight-level backdoors. Verdicts are strictly limited to: blocked, suspicious, or no known issues found.",
   "summary": {
-    "total": 5,
-    "blocked": 3,
-    "suspicious": 1,
-    "no_known_issues_found": 1
+    "total": 9,
+    "blocked": 5,
+    "suspicious": 2,
+    "no_known_issues_found": 2
   },
   "results": [
     {
@@ -18,7 +18,7 @@
           "tool": "config_static_check",
           "status": "ok",
           "findings": [
-            "auto_map present (triggers custom Python loading when trust_remote_code=True)"
+            "auto_map present (custom Python loading when trust_remote_code=True)"
           ]
         }
       ]
@@ -40,8 +40,83 @@
           "status": "ok",
           "severity": "LIKELY_SAFE",
           "unsafe": false,
-          "suspicious": false,
-          "summary": ""
+          "suspicious": false
+        },
+        {
+          "tool": "modelscan",
+          "status": "ok",
+          "total_issues": 0,
+          "by_severity": {
+            "LOW": 0,
+            "MEDIUM": 0,
+            "HIGH": 0,
+            "CRITICAL": 0
+          }
+        }
+      ]
+    },
+    {
+      "file": "clean_minimal.safetensors",
+      "type": "safetensors",
+      "verdict": "no known issues found",
+      "engines": [
+        {
+          "tool": "safetensors_header_check",
+          "status": "ok",
+          "tensors": [
+            "weight"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "corrupt_truncated.pkl",
+      "type": "pickle",
+      "verdict": "suspicious",
+      "engines": [
+        {
+          "tool": "picklescan",
+          "status": "ok",
+          "infected_files": 0,
+          "issues_count": 0,
+          "details": []
+        },
+        {
+          "tool": "fickling",
+          "status": "error",
+          "error": "pickle exhausted before seeing STOP"
+        },
+        {
+          "tool": "modelscan",
+          "status": "ok",
+          "total_issues": 0,
+          "by_severity": {
+            "LOW": 0,
+            "MEDIUM": 0,
+            "HIGH": 0,
+            "CRITICAL": 0
+          }
+        }
+      ]
+    },
+    {
+      "file": "disguised_pickle.txt",
+      "type": "disguised_pickle",
+      "verdict": "blocked",
+      "engines": [
+        {
+          "tool": "picklescan",
+          "status": "ok",
+          "infected_files": 1,
+          "issues_count": 0,
+          "details": []
+        },
+        {
+          "tool": "fickling",
+          "status": "ok",
+          "severity": "OVERTLY_MALICIOUS",
+          "unsafe": true,
+          "suspicious": false
         },
         {
           "tool": "modelscan",
@@ -73,13 +148,12 @@
           "status": "ok",
           "severity": "OVERTLY_MALICIOUS",
           "unsafe": true,
-          "suspicious": false,
-          "summary": "`from builtins import eval` imports `eval` which can execute arbitrary code\nCall to `eval('1+1')` is almost certainly evidence of a malicious pickle file\nCall to `eval('1+1')` is almost certainly evidence of a malicious pickle file\n`from bu"
+          "suspicious": false
         },
         {
           "tool": "modelscan",
           "status": "error",
-          "error": "Invalid control character at: line 7 column 75 (char 444)"
+          "error": "Invalid control character at: line 8 column 61 (char 473)"
         }
       ]
     },
@@ -100,8 +174,7 @@
           "status": "ok",
           "severity": "LIKELY_OVERTLY_MALICIOUS",
           "unsafe": true,
-          "suspicious": false,
-          "summary": "Call to `print(...)` can execute arbitrary code and is inherently unsafe\n`from builtins import print` is suspicious and indicative of an overtly malicious pickle file"
+          "suspicious": false
         },
         {
           "tool": "modelscan",
@@ -133,13 +206,38 @@
           "status": "ok",
           "severity": "LIKELY_OVERTLY_MALICIOUS",
           "unsafe": true,
-          "suspicious": false,
-          "summary": "Call to `getattr('harmless', 'upper')` can execute arbitrary code and is inherently unsafe\n`from builtins import getattr` is suspicious and indicative of an overtly malicious pickle file"
+          "suspicious": false
         },
         {
           "tool": "modelscan",
           "status": "error",
-          "error": "Invalid control character at: line 7 column 77 (char 448)"
+          "error": "Invalid control character at: line 8 column 64 (char 480)"
+        }
+      ]
+    },
+    {
+      "file": "nested_model_archive.zip",
+      "type": "zip_archive",
+      "verdict": "blocked",
+      "engines": [
+        {
+          "tool": "picklescan",
+          "status": "ok",
+          "infected_files": 1,
+          "issues_count": 0,
+          "details": []
+        },
+        {
+          "tool": "fickling",
+          "status": "ok",
+          "severity": "OVERTLY_MALICIOUS",
+          "unsafe": true,
+          "suspicious": false
+        },
+        {
+          "tool": "modelscan",
+          "status": "error",
+          "error": "Invalid control character at: line 6 column 69 (char 369)"
         }
       ]
     }
