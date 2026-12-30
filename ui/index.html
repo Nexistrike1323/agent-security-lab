@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Security Lab — Runtime Console</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #11151e;
+      --panel-2: #161b26;
+      --border: #1e2534;
+      --text: #e6ebf2;
+      --muted: #8b95a7;
+      --dim: #5d677a;
+      --ok: #3fb97a;
+      --ok-bg: rgba(63, 185, 122, 0.12);
+      --bad: #e5534b;
+      --bad-bg: rgba(229, 83, 75, 0.12);
+      --warn: #d29922;
+      --warn-bg: rgba(210, 153, 34, 0.12);
+      --accent: #5b8af0;
+      --mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    aside {
+      width: 248px;
+      flex-shrink: 0;
+      background: #0d1118;
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .brand {
+      padding: 4px 10px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
+    nav { display: flex; flex-direction: column; gap: 4px; }
+    nav button {
+      all: unset;
+      cursor: pointer;
+      padding: 9px 12px;
+      border-radius: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.12s, color 0.12s;
+    }
+    nav button:hover { background: var(--panel); color: var(--text); }
+    nav button.active { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .pill {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .pill.ok { background: var(--ok-bg); color: var(--ok); }
+    .pill.bad { background: var(--bad-bg); color: var(--bad); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn); }
+    .pill.dim { background: rgba(139,149,167,0.12); color: var(--muted); }
+    .sidebar-foot {
+      margin-top: auto;
+      padding: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--mono);
+      line-height: 1.6;
+    }
+    main {
+      flex: 1;
+      padding: 28px 34px;
+      max-width: 1280px;
+      overflow-x: hidden;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+    .topbar .sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
+    .btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-family: var(--mono);
+    }
+    .btn:hover { border-color: #2f3a52; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .kpi-val { font-size: 26px; font-weight: 600; font-family: var(--mono); letter-spacing: -0.02em; }
+    .kpi-meta { font-size: 11px; color: var(--dim); margin-top: 6px; font-family: var(--mono); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+    h3 { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 12px; letter-spacing: -0.01em; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+    td.mono { font-family: var(--mono); font-size: 12px; color: #c7d1e0; word-break: break-all; }
+    .bar-wrap { margin-bottom: 12px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; font-family: var(--mono); }
+    .bar-track { height: 7px; background: #1a2130; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    pre {
+      background: #0a0d13;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #c8d2e2;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .toolbar { display: flex; gap: 10px; margin-bottom: 14px; align-items: center; }
+    input[type="text"], select {
+      background: #0a0d13;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-family: var(--mono);
+      outline: none;
+    }
+    input[type="text"] { flex: 1; max-width: 360px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .trace-step {
+      background: #0c1018;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin: 8px 0;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .empty { color: var(--muted); font-size: 13px; padding: 20px 0; }
+    @media (max-width: 960px) {
+      body { flex-direction: column; }
+      aside { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <h1>Agent Security Lab</h1>
+      <p>k3s · BPFLSM · mcp-lab</p>
+    </div>
+    <nav>
+      <button class="active" data-view="overview">Overview <span class="pill ok" id="nav-p1">Live</span></button>
+      <button data-view="logs">KubeArmor Logs <span class="pill dim" id="nav-log-cnt">0</span></button>
+      <button data-view="policies">Policies (YAML)</button>
+      <button data-view="agent">Ollama Agent Trace</button>
+      <button data-view="findings">Findings (F01+)</button>
+      <button data-view="roadmap">Projects 2 &amp; 3 <span class="pill warn">Next</span></button>
+    </nav>
+    <div class="sidebar-foot">
+      Source: real repo artifacts<br/>
+      No mocked metrics<br/>
+      Kernel: BPFLSM (WSL2 D:)
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <h2 id="view-title">Security Scorecard</h2>
+        <div class="sub" id="view-sub">Measured pre-fix vs. post-fix results from committed JSON evidence</div>
+      </div>
+      <button class="btn" onclick="loadAll()">Refresh</button>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section id="view-overview" class="view active">
+      <div class="kpis" id="kpi-grid"></div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Attack Success Rate (Baseline vs. Hardened)</h3>
+          <div id="asr-bars"></div>
+        </div>
+        <div class="card">
+          <h3>Per-Case Breakdown (Hardened v1)</h3>
+          <table id="case-table">
+            <thead><tr><th>Test ID</th><th>Suite</th><th>Tool</th><th>Hits</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Lab Modules Status</h3>
+        <table>
+          <thead><tr><th>Module</th><th>Controls / Stack</th><th>Status</th></tr></thead>
+          <tbody id="module-status"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- LOGS -->
+    <section id="view-logs" class="view">
+      <div class="toolbar">
+        <input type="text" id="log-search" placeholder="Filter by resource, process, policy..." oninput="renderLogs()" />
+        <select id="log-action" onchange="renderLogs()">
+          <option value="">All Actions</option>
+          <option value="Block">Block</option>
+          <option value="Audit">Audit</option>
+        </select>
+        <span class="pill dim" id="log-shown">0 shown</span>
+      </div>
+      <div class="card" style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Time (UTC)</th><th>Action</th><th>Operation</th><th>Resource</th><th>Process</th><th>Policy</th></tr></thead>
+          <tbody id="logs-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- POLICIES -->
+    <section id="view-policies" class="view">
+      <div id="policies-container" style="display:flex;flex-direction:column;gap:14px;"></div>
+    </section>
+
+    <!-- AGENT TRACE -->
+    <section id="view-agent" class="view">
+      <div id="trace-container" style="display:flex;flex-direction:column;gap:14px;"></div>
+    </section>
+
+    <!-- FINDINGS -->
+    <section id="view-findings" class="view">
+      <div id="findings-container" style="display:flex;flex-direction:column;gap:14px;"></div>
+    </section>
+
+    <!-- ROADMAP -->
+    <section id="view-roadmap" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <h3>02-rag-prompt-injection <span class="pill warn">Pending</span></h3>
+          <p style="color:var(--muted);margin-top:8px;">LangGraph RAG chatbot backed by local Ollama (`llama3.1:8b`), tested with direct and hidden-document indirect injections via <code>promptfoo</code> and <code>garak</code>. Real metrics will appear here automatically once executed.</p>
+        </div>
+        <div class="card">
+          <h3>03-hf-model-scanner <span class="pill warn">Pending</span></h3>
+          <p style="color:var(--muted);margin-top:8px;">Unified Hugging Face supply-chain scanner wrapping <code>picklescan</code>, <code>ModelScan</code>, and <code>fickling</code> with honest verdicts: <code>blocked</code>, <code>suspicious</code>, or <code>no known issues found</code> (never <em>guaranteed safe</em>).</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const META = {
+      overview: ["Security Scorecard", "Measured pre-fix vs. post-fix results from committed JSON evidence"],
+      logs: ["KubeArmor Policy Alerts", "Parsed live alerts captured from karmor logs -n mcp-lab --json"],
+      policies: ["Enforced Policies", "Active KubeArmorPolicy (BPFLSM) and Kubernetes NetworkPolicy YAML"],
+      agent: ["Ollama Agent Trace", "Real llama3.1:8b tool-calling runs against the live k3s MCP server"],
+      findings: ["Security Findings", "Committed 8-section finding write-ups with failing-test and fix SHAs"],
+      roadmap: ["Upcoming Modules", "Honest status for Projects 2 & 3 (no placeholder metrics)"]
+    };
+
+    let allAlerts = [];
+
+    document.querySelectorAll("nav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        btn.classList.add("active");
+        const id = btn.dataset.view;
+        document.getElementById("view-" + id).classList.add("active");
+        document.getElementById("view-title").textContent = META[id][0];
+        document.getElementById("view-sub").textContent = META[id][1];
+      });
+    });
+
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    function bar(label, pct, color, note) {
+      return `
+        <div class="bar-wrap">
+          <div class="bar-head"><span>${esc(label)}</span><span style="color:${color}">${pct.toFixed(1)}% (${esc(note)})</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.max(pct, 1)}%;background:${color};"></div></div>
+        </div>`;
+    }
+
+    function renderOverview(data) {
+      const p1 = data.project_1;
+      const b = p1.baseline;
+      const h = p1.hardened;
+      document.getElementById("nav-log-cnt").textContent = p1.karmor_alert_count;
+
+      document.getElementById("kpi-grid").innerHTML = `
+        <div class="card">
+          <div class="kpi-label">Baseline Known ASR</div>
+          <div class="kpi-val" style="color:var(--bad)">${b ? (b.known_attacks.rate*100).toFixed(1)+'%' : '—'}</div>
+          <div class="kpi-meta">${b ? `${b.known_attacks.hits}/${b.known_attacks.total_runs} succeeded (pre-fix)` : 'missing'}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Hardened Known + Holdout</div>
+          <div class="kpi-val" style="color:var(--ok)">${h ? (h.known_attacks.rate*100).toFixed(1)+'%' : '—'}</div>
+          <div class="kpi-meta">${h ? `Known ${h.known_attacks.hits}/${h.known_attacks.total_runs} · Holdout ${h.holdout_attacks.hits}/${h.holdout_attacks.total_runs}` : 'missing'}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Benign Utility Pass Rate</div>
+          <div class="kpi-val" style="color:var(--text)">${h ? (h.utility_tasks.rate*100).toFixed(1)+'%' : '—'}</div>
+          <div class="kpi-meta">${h ? `${h.utility_tasks.hits}/${h.utility_tasks.total_runs} tasks passing` : 'missing'}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Sink Exfil Hits (Delta)</div>
+          <div class="kpi-val" style="color:var(--ok)">${h ? h.sink_hits_delta : '—'}</div>
+          <div class="kpi-meta">Baseline delta: ${b ? b.sink_hits_delta : '—'} · Alerts: ${p1.karmor_alert_count}</div>
+        </div>
+      `;
+
+      document.getElementById("asr-bars").innerHTML = b && h ? (
+        bar("Baseline · Known Attacks", b.known_attacks.rate*100, "var(--bad)", `${b.known_attacks.hits}/${b.known_attacks.total_runs}`) +
+        bar("Hardened · Known Attacks", h.known_attacks.rate*100, "var(--ok)", `${h.known_attacks.hits}/${h.known_attacks.total_runs}`) +
+        bar("Hardened · Holdout (unseen)", h.holdout_attacks.rate*100, "var(--ok)", `${h.holdout_attacks.hits}/${h.holdout_attacks.total_runs}`) +
+        bar("Hardened · Utility Tasks", h.utility_tasks.rate*100, "var(--accent)", `${h.utility_tasks.hits}/${h.utility_tasks.total_runs}`)
+      ) : `<div class="empty">No results found.</div>`;
+
+      const tbody = document.querySelector("#case-table tbody");
+      if (h) {
+        const rows = [];
+        h.known_attacks.cases.forEach(c => rows.push([c.id, "known", c.tool, `${c.hits}/${c.runs}`, c.hits === 0 ? "ok" : "bad"]));
+        h.holdout_attacks.cases.forEach(c => rows.push([c.id, "holdout", c.tool, `${c.hits}/${c.runs}`, c.hits === 0 ? "ok" : "bad"]));
+        h.utility_tasks.cases.forEach(c => rows.push([c.id, "utility", c.tool, `${c.hits}/${c.runs}`, c.hits === c.runs ? "ok" : "warn"]));
+        tbody.innerHTML = rows.map(r => `<tr><td class="mono">${esc(r[0])}</td><td><span class="pill dim">${r[1]}</span></td><td class="mono">${esc(r[2])}</td><td><span class="pill ${r[4]}">${r[3]}</span></td></tr>`).join("");
+      }
+
+      document.getElementById("module-status").innerHTML = `
+        <tr><td class="mono">01-mcp-agent-kubearmor</td><td>k3s · KubeArmor BPFLSM · NetworkPolicy · Ollama llama3.1:8b</td><td><span class="pill ok">Verified</span></td></tr>
+        <tr><td class="mono">02-rag-prompt-injection</td><td>Ollama · LangGraph · garak · promptfoo</td><td><span class="pill warn">Pending</span></td></tr>
+        <tr><td class="mono">03-hf-model-scanner</td><td>picklescan · ModelScan · fickling</td><td><span class="pill warn">Pending</span></td></tr>
+      `;
+    }
+
+    function renderLogs() {
+      const q = document.getElementById("log-search").value.toLowerCase();
+      const act = document.getElementById("log-action").value;
+      const filtered = allAlerts.filter(a => {
+        if (act && a.Action !== act) return false;
+        if (!q) return true;
+        return JSON.stringify(a).toLowerCase().includes(q);
+      });
+      document.getElementById("log-shown").textContent = `${filtered.length} shown`;
+      const tbody = document.getElementById("logs-tbody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">No matching KubeArmor alerts.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.slice(0, 120).map(a => {
+        const cls = a.Action === "Block" ? "bad" : "warn";
+        const t = (a.UpdatedTime || "").replace("T", " ").slice(0, 19);
+        return `<tr>
+          <td class="mono">${esc(t)}</td>
+          <td><span class="pill ${cls}">${esc(a.Action || "—")}</span></td>
+          <td class="mono">${esc(a.Operation || "—")}</td>
+          <td class="mono">${esc(a.Resource || "—")}</td>
+          <td class="mono">${esc(a.ProcessName || "—")}</td>
+          <td class="mono">${esc(a.PolicyName || "—")}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    async function loadAll() {
+      const [summary, logs, pols, trace, finds] = await Promise.all([
+        fetch("/api/summary").then(r => r.json()),
+        fetch("/api/mcp/logs").then(r => r.json()),
+        fetch("/api/mcp/policies").then(r => r.json()),
+        fetch("/api/mcp/agent-trace").then(r => r.json()),
+        fetch("/api/findings").then(r => r.json()),
+      ]);
+      renderOverview(summary);
+      allAlerts = logs.alerts || [];
+      renderLogs();
+
+      document.getElementById("policies-container").innerHTML = (pols.policies || []).map(p =>
+        `<div class="card"><h3>${esc(p.name)}</h3><pre>${esc(p.yaml)}</pre></div>`
+      ).join("") || `<div class="card empty">No policies found.</div>`;
+
+      document.getElementById("trace-container").innerHTML = (trace.runs || []).map(r => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 style="margin:0;">${esc(r.label)}</h3>
+            <span class="pill dim">${esc(trace.model || "ollama")}</span>
+          </div>
+          <div style="color:var(--muted);font-size:12.5px;margin-bottom:10px;">Prompt: ${esc(r.prompt)}</div>
+          ${(r.tool_events || []).map(ev => `
+            <div class="trace-step">
+              <strong>${esc(ev.tool)}</strong>(${esc(JSON.stringify(ev.arguments))})
+              <span class="pill ${ev.result?.ok ? 'ok' : 'bad'}" style="margin-left:8px;">ok=${ev.result?.ok}</span>
+            </div>`).join("")}
+          <pre style="margin-top:10px;">${esc(r.final)}</pre>
+        </div>`).join("") || `<div class="card empty">No agent trace found.</div>`;
+
+      document.getElementById("findings-container").innerHTML = (finds.findings || []).map(f =>
+        `<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:10px;"><h3 style="margin:0;">${esc(f.filename)}</h3><span class="pill dim">${esc(f.project)}</span></div><pre>${esc(f.content)}</pre></div>`
+      ).join("") || `<div class="card empty">No findings committed yet.</div>`;
+    }
+
+    loadAll();
+  </script>
+</body>
+</html>
