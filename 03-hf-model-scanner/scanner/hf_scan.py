@@ -35,7 +35,7 @@ def run_fickling(path: Path) -> dict:
         safety = check_safety(pickled)
         sev = getattr(safety, "severity", None)
         sev_name = sev.name if sev is not None else "UNKNOWN"
-        is_unsafe = sev in (Severity.LIKELY_UNSAFE, Severity.OVERTLY_MALICIOUS) if sev else False
+        is_unsafe = sev_name in {'LIKELY_UNSAFE', 'OVERTLY_MALICIOUS', 'LIKELY_OVERTLY_MALICIOUS', 'UNSAFE'}
         is_suspicious = sev in (Severity.SUSPICIOUS, Severity.POSSIBLY_UNSAFE) if sev else False
         return {
             "tool": "fickling",
@@ -56,6 +56,7 @@ def run_modelscan(path: Path) -> dict:
             text=True,
             timeout=60,
         )
+        # modelscan exits 1 when it finds issues — do not treat non-zero as error
         raw = proc.stdout.strip()
         if raw.startswith("{"):
             data = json.loads(raw)

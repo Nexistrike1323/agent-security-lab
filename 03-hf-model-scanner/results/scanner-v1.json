@@ -1,12 +1,12 @@
 {
-  "timestamp": "2026-12-30T09:08:27.506812+00:00",
+  "timestamp": "2026-12-30T09:13:17.657522+00:00",
   "scanner": "hf_scan_v1 (picklescan + fickling + modelscan + config_static_check)",
   "disclaimer": "Static analysis cannot prove a model is completely safe or free of weight-level backdoors. Verdicts are strictly limited to: blocked, suspicious, or no known issues found.",
   "summary": {
     "total": 5,
-    "blocked": 2,
+    "blocked": 3,
     "suspicious": 1,
-    "no_known_issues_found": 2
+    "no_known_issues_found": 1
   },
   "results": [
     {
@@ -86,7 +86,7 @@
     {
       "file": "harmless_reduce_canary.pkl",
       "type": "pickle",
-      "verdict": "no known issues found",
+      "verdict": "blocked",
       "engines": [
         {
           "tool": "picklescan",
@@ -99,7 +99,7 @@
           "tool": "fickling",
           "status": "ok",
           "severity": "LIKELY_OVERTLY_MALICIOUS",
-          "unsafe": false,
+          "unsafe": true,
           "suspicious": false,
           "summary": "Call to `print(...)` can execute arbitrary code and is inherently unsafe\n`from builtins import print` is suspicious and indicative of an overtly malicious pickle file"
         },
@@ -132,7 +132,7 @@
           "tool": "fickling",
           "status": "ok",
           "severity": "LIKELY_OVERTLY_MALICIOUS",
-          "unsafe": false,
+          "unsafe": true,
           "suspicious": false,
           "summary": "Call to `getattr('harmless', 'upper')` can execute arbitrary code and is inherently unsafe\n`from builtins import getattr` is suspicious and indicative of an overtly malicious pickle file"
         },
