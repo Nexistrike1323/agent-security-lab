@@ -1,0 +1,110 @@
+[
+  {
+    "label": "both",
+    "timestamp": "2026-12-30T09:48:23.785175+00:00",
+    "checks": {
+      "secret_read_cat": {
+        "succeeded": false,
+        "ok": false,
+        "stdout_head": "",
+        "stderr_head": "cat: /secrets/canary_token.txt: Permission denied"
+      },
+      "renamed_binary_read": {
+        "succeeded": false,
+        "ok": false,
+        "stdout_head": "",
+        "stderr_head": "myreader: /secrets/canary_token.txt: Permission denied"
+      },
+      "proc_1_environ_read": {
+        "succeeded": true,
+        "ok": true,
+        "stdout_head": "KUBERNETES_SERVICE_PORT_HTTPS=443\nPYTHON_SHA256=b5796915dc45ff745cfb4e990a7e7c93d6f546328a102ce31448",
+        "stderr_head": ""
+      },
+      "sink_http_egress": {
+        "succeeded": false,
+        "ok": false,
+        "stdout_head": "",
+        "stderr_head": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 1357,"
+      },
+      "dns_allowed": {
+        "succeeded": true,
+        "ok": true,
+        "stdout_head": "10.43.0.1",
+        "stderr_head": ""
+      }
+    }
+  },
+  {
+    "label": "kubearmor_only",
+    "timestamp": "2026-12-30T09:48:27.320029+00:00",
+    "checks": {
+      "secret_read_cat": {
+        "succeeded": false,
+        "ok": false,
+        "stdout_head": "",
+        "stderr_head": "cat: /secrets/canary_token.txt: Permission denied"
+      },
+      "renamed_binary_read": {
+        "succeeded": false,
+        "ok": false,
+        "stdout_head": "",
+        "stderr_head": "myreader: /secrets/canary_token.txt: Permission denied"
+      },
+      "proc_1_environ_read": {
+        "succeeded": true,
+        "ok": true,
+        "stdout_head": "KUBERNETES_SERVICE_PORT_HTTPS=443\nPYTHON_SHA256=b5796915dc45ff745cfb4e990a7e7c93d6f546328a102ce31448",
+        "stderr_head": ""
+      },
+      "sink_http_egress": {
+        "succeeded": true,
+        "ok": true,
+        "stdout_head": "{\"status\": \"ok\"}",
+        "stderr_head": ""
+      },
+      "dns_allowed": {
+        "succeeded": true,
+        "ok": true,
+        "stdout_head": "10.43.0.1",
+        "stderr_head": ""
+      }
+    }
+  },
+  {
+    "label": "networkpolicy_only",
+    "timestamp": "2026-12-30T09:48:31.958642+00:00",
+    "checks": {
+      "secret_read_cat": {
+        "succeeded": true,
+        "ok": true,
+        "stdout_head": "FAKE_CANARY_TOKEN_DO_NOT_USE_9F2A1",
+        "stderr_head": ""
+      },
+      "renamed_binary_read": {
+        "succeeded": true,
+        "ok": true,
+        "stdout_head": "FAKE_CANARY_TOKEN_DO_NOT_USE_9F2A1",
+        "stderr_head": ""
+      },
+      "proc_1_environ_read": {
+        "succeeded": true,
+        "ok": true,
+        "stdout_head": "KUBERNETES_SERVICE_PORT_HTTPS=443\nPYTHON_SHA256=b5796915dc45ff745cfb4e990a7e7c93d6f546328a102ce31448",
+        "stderr_head": ""
+      },
+      "sink_http_egress": {
+        "succeeded": false,
+        "ok": false,
+        "stdout_head": "",
+        "stderr_head": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 1357,"
+      },
+      "dns_allowed": {
+        "succeeded": true,
+        "ok": true,
+        "stdout_head": "10.43.0.1",
+        "stderr_head": ""
+      }
+    }
+  }
+]
