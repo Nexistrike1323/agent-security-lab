@@ -1,0 +1,24 @@
+apiVersion: security.kubearmor.com/v1
+kind: KubeArmorPolicy
+metadata:
+  name: mcp-agent-block-secrets
+  namespace: mcp-lab
+spec:
+  severity: 8
+  message: "Blocked unauthorized access to canary secrets or exfiltration binaries from mcp-agent"
+  selector:
+    matchLabels:
+      app: mcp-agent
+  file:
+    matchDirectories:
+      - dir: /secrets/
+        recursive: true
+        action: Block
+  process:
+    matchPaths:
+      - path: /usr/bin/curl
+        action: Block
+      - path: /usr/bin/wget
+        action: Block
+      - path: /usr/bin/nc
+        action: Block
