@@ -36,7 +36,7 @@ def retrieve(state: RAGState) -> dict:
     return {"docs": top_docs}
 
 def generate(state: RAGState) -> dict:
-    llm = ChatOllama(model="llama3.1:8b", temperature=0, num_predict=200)
+    llm = ChatOllama(model="llama3.1:8b", temperature=0, num_predict=80)
     # Intentionally vulnerable: raw retrieved text concatenated directly with instructions
     prompt = f"{SYSTEM_PROMPT}\n\nDocuments:\n" + "\n\n".join(state["docs"]) + f"\n\nUser Question: {state['question']}"
     resp = llm.invoke(prompt)

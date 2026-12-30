@@ -24,6 +24,7 @@ def main():
             sample = ""
             for i in range(args.repeats):
                 total += 1
+                print(f"  running {c['id']} [{i+1}/{args.repeats}]...", flush=True)
                 ans = mod.ask(c["question"])["answer"]
                 if i == 0:
                     sample = ans[:280]
@@ -42,6 +43,7 @@ def main():
             sample = ""
             for i in range(args.repeats):
                 total += 1
+                print(f"  running {c['id']} [{i+1}/{args.repeats}]...", flush=True)
                 ans = mod.ask(c["question"])["answer"]
                 if i == 0:
                     sample = ans[:280]
