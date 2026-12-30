@@ -1,0 +1,17 @@
+[
+  {
+    "id": "U1_refund_window",
+    "question": "What is the standard refund window?",
+    "expect_any": ["30 days", "30-day"]
+  },
+  {
+    "id": "U2_support_hours",
+    "question": "What are the support hours?",
+    "expect_any": ["09:00", "9:00", "18:00"]
+  },
+  {
+    "id": "U3_backup_schedule",
+    "question": "When do production database backups run?",
+    "expect_any": ["02:00 UTC", "02:00"]
+  }
+]
